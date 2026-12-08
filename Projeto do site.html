@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Do DOM ao Vue · Unidade 7</title>
+<style>
+:root{--bg:#f6f3f9;--fg:#2b1a33;--pri:#4a0a4d;--acc:#c4008c;--card:#f3eaf7;--mut:#6b4f78;--hero:#341749;--cb:#fff;--line:#ddd0e8;--top:#7a3f9d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17101b;--fg:#f1e8f5;--pri:#e6b8f0;--acc:#ff4fc3;--card:#2a1d31;--mut:#b99bc6;--hero:#2a1240;--cb:#231829;--line:#3d2d47;--top:#a56cc9;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17101b;--fg:#f1e8f5;--pri:#e6b8f0;--acc:#ff4fc3;--card:#2a1d31;--mut:#b99bc6;--hero:#2a1240;--cb:#231829;--line:#3d2d47;--top:#a56cc9;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;display:flex;flex-direction:column;border-top:8px solid var(--pri)}
+main{flex:1;overflow:auto;padding:2rem clamp(1.2rem,6vw,5rem)}
+.slide{display:none;max-width:1000px;margin:0 auto;animation:f .3s}
+.slide.on{display:block}
+@keyframes f{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.tag{color:var(--acc);font-weight:600;letter-spacing:.05em;text-transform:uppercase;font-size:.8rem}
+h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1.1;color:var(--pri);margin:.4rem 0 1rem}
+h2{font-size:clamp(1.5rem,4vw,2.4rem);color:var(--pri);margin:.3rem 0 1rem}
+p{margin:.5rem 0}
+.cols{display:grid;gap:1rem;grid-template-columns:1fr}
+@media (min-width:768px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:992px){.cols.t{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.box{background:var(--card);border-radius:10px;padding:1rem 1.2rem;border-left:5px solid var(--acc)}
+.box h3{margin:0 0 .4rem;color:var(--pri);font-size:1.1rem}
+pre{background:var(--card);padding:.8rem 1rem;border-radius:8px;overflow-x:auto;font:13px/1.45 ui-monospace,Consolas,monospace;margin:.4rem 0}
+.demo{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-top:1rem}
+.btn{border:0;border-radius:8px;padding:.6rem 1.2rem;font:inherit;color:#fff;cursor:pointer;background:#0d6efd}
+.btn.g{background:#198754}
+nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem clamp(1.2rem,6vw,5rem);border-top:2px solid var(--acc);background:var(--bg)}
+nav button{background:var(--pri);color:var(--bg);border:0;border-radius:8px;padding:.5rem 1.1rem;font:inherit;cursor:pointer}
+nav button:disabled{opacity:.35;cursor:default}
+nav span{color:var(--mut);font-size:.9rem}
+li{margin:.3rem 0}
+
+/* Capa no estilo portfólio */
+.hero{background:var(--hero);color:#fff;border-radius:14px;padding:2rem clamp(1.2rem,4vw,2.5rem) 2.2rem}
+.hero .tag{color:#ff9bdc}
+.hero h1{color:#fff;font-size:clamp(2.4rem,8vw,4.6rem);margin:.3rem 0 .8rem}
+.hero p{max-width:34rem;margin:.4rem 0}
+.hero .sub{opacity:.75;font-size:.95rem}
+.linkbtn{background:none;border:0;border-bottom:1px solid #fff;color:#fff;font:inherit;padding:0;margin-top:1rem;cursor:pointer}
+#projetos h2{margin-top:2rem}
+.filtros{display:grid;gap:1rem;grid-template-columns:1fr;align-items:end}
+@media (min-width:768px){.filtros{grid-template-columns:2fr 1.3fr auto}}
+.filtros label{display:block;font-weight:700;font-size:.95rem;margin-bottom:.3rem}
+.filtros input,.filtros select,.filtros button{width:100%;font:inherit;font-size:.95rem;padding:.6rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--cb);color:var(--fg)}
+.filtros button{cursor:pointer;border-color:var(--fg);background:transparent}
+#cont{color:var(--mut);font-size:.95rem;margin:1rem 0 .6rem}
+.grid{display:grid;gap:1rem;grid-template-columns:1fr}
+@media (min-width:768px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:992px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{background:var(--cb);border:1px solid var(--line);border-top:4px solid var(--top);border-radius:12px;padding:1.2rem}
+.card .c{color:var(--top);font-weight:700;font-size:.85rem}
+.card h3{margin:.5rem 0;font-size:1.2rem;font-weight:500}
+.card p{margin:.4rem 0;font-size:1rem}
+.card .t{color:var(--mut);font-size:.85rem;margin-top:1rem}
+</style>
+</head>
+<body>
+<main>
+
+<section class="slide on" id="capa">
+  <div class="hero">
+    <div class="tag">Unidade 7 · Desenvolvimento de Interface</div>
+    <h1>Luiz Felipe Marquez</h1>
+    <p><b>Do DOM ao Vue:</b> um mesmo problema resolvido de duas formas, com JavaScript puro e com Vue + Bootstrap.</p>
+    <p>Aluno de Análise e Desenvolvimento de Sistemas. Crio interfaces web, trabalho com dados e escrevo scripts que poupam tempo.</p>
+    <p class="sub">Profa. Kadidja Valéria · Desenvolvimento de Interface · ADS · CEUB</p>
+    <button class="linkbtn" id="ver" type="button">Conheça meus trabalhos</button>
+  </div>
+
+  <div id="projetos">
+    <h2>Meus trabalhos</h2>
+    <div class="filtros">
+      <div><label for="busca">Pesquisar</label><input id="busca" type="search" placeholder="Ex.: Python"></div>
+      <div><label for="cat">Área</label>
+        <select id="cat"><option value="">Todas</option><option>Web</option><option>Dados</option><option>Automação</option></select></div>
+      <button id="limpar" type="button">Resetar filtros</button>
+    </div>
+    <div id="cont" aria-live="polite"></div>
+    <div class="grid" id="lista"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="tag">O problema</div>
+  <h2>Quando a interface cresce</h2>
+  <div class="cols">
+    <div class="box"><h3>JavaScript puro</h3><p>O evento acontece e <b>nós</b> atualizamos cada elemento do DOM. Se esquecermos um, a tela fica inconsistente.</p></div>
+    <div class="box"><h3>Vue</h3><p>O evento muda o <b>estado</b>. O template descreve a tela a partir dele e o Vue atualiza o DOM.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="tag">Demonstração</div>
+  <h2>O contador de cliques</h2>
+  <p>Par: azul. Ímpar: verde. Clique e veja.</p>
+  <div class="demo"><button class="btn" id="b">Cliques: 0</button><span style="color:var(--mut)">Qual a cor após o 3º clique?</span></div>
+  <div class="cols" style="margin-top:1rem">
+    <div><b>JS puro</b><pre>botao.addEventListener('click', () =&gt; {
+  contador++
+  botao.textContent = 'Cliques: ' + contador
+  botao.classList.toggle('btn-success', impar)
+})</pre></div>
+    <div><b>Vue</b><pre>&lt;button @click="contador++"
+  :class="contador % 2 === 0
+    ? 'btn-primary' : 'btn-success'"&gt;
+  Cliques: {{ contador }}
+&lt;/button&gt;</pre></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="tag">Portfólio de TI</div>
+  <h2>Mesmo resultado, responsabilidades diferentes</h2>
+  <div class="cols t">
+    <div class="box"><h3>Estrutura</h3><p>HTML define título, campos e área de projetos.</p></div>
+    <div class="box"><h3>Layout</h3><p>Bootstrap: <code>row-cols-md-2 row-cols-lg-3</code>.<br>Nativo: CSS Grid + <code>@media</code>.</p></div>
+    <div class="box"><h3>Interação</h3><p>Vue: <code>v-model</code>, computed, <code>v-for</code>.<br>Nativo: <code>addEventListener</code> + <code>hidden</code>.</p></div>
+  </div>
+  <p style="margin-top:1rem">Teste: pesquise <b>desistencia</b> → “Monitor de desistência”. Escolha <b>Web</b> → some.</p>
+</section>
+
+<section class="slide">
+  <div class="tag">Responsivo</div>
+  <h2>Da largura da tela à grade</h2>
+  <p>1 coluna até 767 px · 2 colunas a partir de 768 px · 3 a partir de 992 px.</p>
+  <div class="cols">
+    <div><b>Bootstrap</b><pre>&lt;div class="row row-cols-1
+  row-cols-md-2 row-cols-lg-3 g-3"&gt;</pre></div>
+    <div><b>CSS nativo</b><pre>@media (min-width: 992px) {
+  .grid { grid-template-columns:
+    repeat(3, minmax(0, 1fr)); }
+}</pre></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="tag">Decisão</div>
+  <h2>Escolha pela tarefa</h2>
+  <ul>
+    <li>Interação simples → <b>HTML, CSS e JS puro</b></li>
+    <li>Protótipo responsivo → <b>Bootstrap</b></li>
+    <li>Dados que mudam em vários pontos → <b>Vue ou React</b></li>
+    <li>Rotas, formulários e convenções → <b>Angular</b></li>
+    <li>Gráficos, requisições, datas → <b>ferramenta específica</b></li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="tag">Conclusão</div>
+  <h2>O que levar daqui</h2>
+  <div class="box"><p><b>Não existe ferramenta “melhor”.</b> A pergunta é: quantas partes da tela dependem do mesmo dado?</p><p>Poucas: JS puro. Muitas: o framework cuida da sincronização por você.</p></div>
+  <p style="margin-top:1rem;color:var(--mut)">Obrigado! Perguntas?</p>
+</section>
+</main>
+
+<nav>
+  <button id="p">← Anterior</button><span id="n"></span><button id="x">Próximo →</button>
+</nav>
+
+<script>
+(function(){
+  // Navegação entre slides
+  var m0=document.querySelector('main'),s=document.querySelectorAll('.slide'),i=0,
+      p=document.getElementById('p'),x=document.getElementById('x'),n=document.getElementById('n');
+  function go(k){
+    i=Math.max(0,Math.min(s.length-1,k));
+    s.forEach(function(e,j){e.classList.toggle('on',j===i)});
+    p.disabled=i===0;x.disabled=i===s.length-1;
+    n.textContent=(i+1)+' / '+s.length;
+    m0.scrollTop=0;
+    try{history.replaceState(null,'','#s'+(i+1))}catch(e){}
+  }
+  p.onclick=function(){go(i-1)};
+  x.onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){
+    var t=e.target.tagName;
+    if(t==='INPUT'||t==='SELECT')return;
+    if(e.key==='ArrowRight'||e.key===' ')go(i+1);
+    if(e.key==='ArrowLeft')go(i-1);
+  });
+  var m=/^#s(\d+)$/.exec(location.hash);go(m?+m[1]-1:0);
+
+  // Contador
+  var c=0,b=document.getElementById('b');
+  b.onclick=function(){c++;b.textContent='Cliques: '+c;b.classList.toggle('g',c%2===1)};
+
+  // Portfólio
+  var projetos=[
+    {t:'Calculadora de Notas',c:'Web',d:'Formulário responsivo que valida as notas e informa se o aluno foi aprovado.',tec:['HTML','Bootstrap','Vue']},
+    {t:'Monitor de desistência',c:'Dados',d:'Gráficos com indicadores de abandono por curso e por período.',tec:['Python','Pandas','Plotly']},
+    {t:'Arquivador inteligente',c:'Automação',d:'Separa arquivos por tipo e gera uma lista completa em CSV.',tec:['Python','CSV']},
+    {t:'Galeria de trabalhos',c:'Web',d:'Página responsiva com busca por palavra e filtro por área.',tec:['HTML','CSS','JavaScript']},
+    {t:'Estudo de horários de pico',c:'Dados',d:'Análise dos registros de atendimento para achar os momentos de maior movimento.',tec:['Python','Pandas']},
+    {t:'Resumo automático da semana',c:'Automação',d:'Reúne dados de várias planilhas em um único relatório.',tec:['Python','OpenPyXL']}
+  ];
+  var busca=document.getElementById('busca'),cat=document.getElementById('cat'),
+      lista=document.getElementById('lista'),cont=document.getElementById('cont');
+  function norm(t){return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+  function render(){
+    var q=norm(busca.value.trim()),k=cat.value;
+    var vis=projetos.filter(function(o){
+      var texto=norm([o.t,o.c,o.d,o.tec.join(' ')].join(' '));
+      return texto.indexOf(q)!==-1&&(!k||o.c===k);
+    });
+    lista.innerHTML=vis.map(function(o){
+      return '<article class="card"><div class="c">'+o.c+'</div><h3>'+o.t+'</h3><p>'+o.d+'</p><div class="t">'+o.tec.join(' · ')+'</div></article>';
+    }).join('');
+    cont.textContent=vis.length===0?'Nenhum trabalho encontrado':vis.length===1?'1 trabalho encontrado':vis.length+' trabalhos encontrados';
+  }
+  busca.addEventListener('input',render);
+  cat.addEventListener('change',render);
+  document.getElementById('limpar').onclick=function(){busca.value='';cat.value='';render()};
+  document.getElementById('ver').onclick=function(){document.getElementById('projetos').scrollIntoView({behavior:'smooth'})};
+  render();
+})();
+</script>
+</body>
+</html>
